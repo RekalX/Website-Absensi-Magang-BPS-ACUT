@@ -130,6 +130,8 @@ export default function DashboardSuperadmin({
     );
     const [newUserName, setNewUserName] = useState('');
     const [newUserEmail, setNewUserEmail] = useState('');
+    const [newUserRole, setNewUserRole] =
+        useState<StaffAccountItem['role']>('admin');
     const [userFormError, setUserFormError] = useState('');
 
     const handleAddStaffAccount = (event: FormEvent<HTMLFormElement>) => {
@@ -156,7 +158,7 @@ export default function DashboardSuperadmin({
                 id: `user-${Date.now()}`,
                 name: trimmedName,
                 email: trimmedEmail,
-                role: 'admin',
+                role: newUserRole,
             },
         ];
 
@@ -636,7 +638,7 @@ export default function DashboardSuperadmin({
                                         onSubmit={handleAddStaffAccount}
                                         className="grid grid-cols-1 items-end gap-3 sm:grid-cols-12"
                                     >
-                                        <div className="space-y-1 sm:col-span-5">
+                                        <div className="space-y-1 sm:col-span-4">
                                             <label
                                                 htmlFor="kelola-user-nama"
                                                 className="block text-xs font-semibold text-[var(--color-ink)]"
@@ -655,12 +657,12 @@ export default function DashboardSuperadmin({
                                                     if (userFormError)
                                                         setUserFormError('');
                                                 }}
-                                                placeholder="Contoh: Siti Aminah, SST"
+                                                placeholder="Contoh: Gestyan Ramadhan, S.Tr.Stat."
                                                 className="console-input w-full text-xs"
                                             />
                                         </div>
 
-                                        <div className="space-y-1 sm:col-span-5">
+                                        <div className="space-y-1 sm:col-span-4">
                                             <label
                                                 htmlFor="kelola-user-email"
                                                 className="block text-xs font-semibold text-[var(--color-ink)]"
@@ -682,6 +684,33 @@ export default function DashboardSuperadmin({
                                                 placeholder="Contoh: siti.aminah@bps.go.id"
                                                 className="console-input w-full text-xs"
                                             />
+                                        </div>
+
+                                        <div className="space-y-1 sm:col-span-2">
+                                            <label
+                                                htmlFor="kelola-user-role"
+                                                className="block text-xs font-semibold text-[var(--color-ink)]"
+                                            >
+                                                Role
+                                            </label>
+                                            <select
+                                                id="kelola-user-role"
+                                                value={newUserRole}
+                                                onChange={(e) =>
+                                                    setNewUserRole(
+                                                        e.target
+                                                            .value as StaffAccountItem['role'],
+                                                    )
+                                                }
+                                                className="console-input w-full text-xs"
+                                            >
+                                                <option value="admin">
+                                                    Admin
+                                                </option>
+                                                <option value="superadmin">
+                                                    Superadmin
+                                                </option>
+                                            </select>
                                         </div>
 
                                         <div className="sm:col-span-2">

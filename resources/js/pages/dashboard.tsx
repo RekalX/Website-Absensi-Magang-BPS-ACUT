@@ -482,7 +482,9 @@ export default function Dashboard() {
                 : isTodayRejected
                   ? 'Ditolak'
                   : checkedInTime
-                    ? 'Sudah Masuk'
+                    ? todayRecord?.approvalStatus === 'approved'
+                        ? 'ACC Admin'
+                        : 'Menunggu ACC'
                     : 'Belum',
             badgeClass: isTodayTanggalMerah
                 ? 'bg-red-100 text-red-700'
