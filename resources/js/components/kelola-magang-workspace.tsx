@@ -2070,7 +2070,7 @@ export default function KelolaMagangWorkspace({
                                     }
                                     placeholder={
                                         pesertaJenjang === 'Perguruan Tinggi'
-                                            ? 'Contoh: 220170089'
+                                            ? 'Contoh: 200180157'
                                             : 'Contoh: 0076512098'
                                     }
                                     className="console-input !min-h-[36px] !py-1.5 !text-xs"

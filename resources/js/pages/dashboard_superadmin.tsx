@@ -681,7 +681,7 @@ export default function DashboardSuperadmin({
                                                     if (userFormError)
                                                         setUserFormError('');
                                                 }}
-                                                placeholder="Contoh: siti.aminah@bps.go.id"
+                                                placeholder="Contoh: Gestyan Ramadhan, S.Tr.Stat."
                                                 className="console-input w-full text-xs"
                                             />
                                         </div>
