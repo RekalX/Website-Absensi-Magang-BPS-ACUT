@@ -31,8 +31,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Create empty .env
-        run: touch .env
+      - name: Create empty .env and sqlite file
+        run: |
+          touch .env
+          touch database/database.sqlite
 
       - name: Setup Application
         run: composer setup
