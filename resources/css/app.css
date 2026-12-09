@@ -262,6 +262,46 @@
         login-alert-shake var(--dur-med) var(--ease-out) var(--dur-short);
 }
 
+.login-blob {
+    position: absolute;
+    z-index: -1;
+    border-radius: 9999px;
+    pointer-events: none;
+    filter: blur(48px);
+    background: radial-gradient(
+        circle,
+        color-mix(in oklab, var(--color-brand-glow) 55%, transparent) 0%,
+        transparent 70%
+    );
+}
+
+.login-blob--top {
+    top: -12%;
+    left: -8%;
+    width: min(46vw, 520px);
+    aspect-ratio: 1;
+}
+
+.login-blob--bottom {
+    right: -10%;
+    bottom: -14%;
+    width: min(52vw, 600px);
+    aspect-ratio: 1;
+}
+
+.login-glass {
+    background-color: rgb(255 255 255 / 0.9);
+    box-shadow: 0 12px 32px -12px rgb(15 23 42 / 0.18);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .login-glass {
+        background-color: rgb(255 255 255 / 0.68);
+        -webkit-backdrop-filter: blur(20px) saturate(1.4);
+        backdrop-filter: blur(20px) saturate(1.4);
+    }
+}
+
 .login-brand-panel {
     color: var(--color-accent-ink);
     background-color: var(--color-brand-deep);

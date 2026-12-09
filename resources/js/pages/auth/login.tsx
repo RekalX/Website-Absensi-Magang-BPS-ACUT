@@ -71,10 +71,13 @@ export default function Login({ status }: LoginProps) {
     };
 
     return (
-        <div className="login-page-fade flex min-h-screen items-center justify-center bg-[var(--color-paper-2)] p-4 text-[var(--color-ink)] sm:p-6">
+        <div className="login-page-fade relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[var(--color-paper-2)] p-4 text-[var(--color-ink)] sm:p-6">
             <Head title="Otentikasi Masuk: SIMAGANG BPS Kabupaten Aceh Utara" />
 
-            <main className="login-card-enter grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl border border-[var(--color-rule)] bg-white shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)] md:grid-cols-2">
+            <div aria-hidden="true" className="login-blob login-blob--top" />
+            <div aria-hidden="true" className="login-blob login-blob--bottom" />
+
+            <main className="login-card-enter login-glass grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl border border-white/70 md:grid-cols-2">
                 <section className="login-brand-panel relative flex flex-col items-center justify-center gap-5 overflow-hidden px-6 py-8 text-center sm:px-8 md:min-h-[540px] md:py-10">
                     <div
                         className="login-reveal relative z-10 flex h-12 w-12 items-center justify-center rounded-xl border border-white/25 bg-white/10"
@@ -132,7 +135,7 @@ export default function Login({ status }: LoginProps) {
                     </div>
                 </section>
 
-                <section className="flex flex-col justify-center bg-white px-6 py-8 sm:px-10 md:py-10">
+                <section className="flex flex-col justify-center px-6 py-8 sm:px-10 md:py-10">
                     <div className="mx-auto w-full max-w-sm space-y-5">
                         <div
                             className="login-reveal space-y-1.5"
