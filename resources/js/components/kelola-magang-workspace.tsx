@@ -3,7 +3,6 @@ import {
     useEffect,
     useId,
     useMemo,
-    useRef,
     useState,
 } from 'react';
 import NavIcon from '@/components/nav-icon';
@@ -639,7 +638,6 @@ export default function KelolaMagangWorkspace({
     const [searchQuery, setSearchQuery] = useState('');
     const [dateFilter, setDateFilter] = useState('');
     const [onlyMissingSoftCopy, setOnlyMissingSoftCopy] = useState(false);
-    const [addDropdownOpen, setAddDropdownOpen] = useState(false);
     const [copiedId, setCopiedId] = useState<string | null>(null);
     const [statusToast, setStatusToast] = useState<string | null>(null);
 
@@ -709,7 +707,6 @@ export default function KelolaMagangWorkspace({
         null,
     );
 
-    const dropdownRef = useRef<HTMLDivElement | null>(null);
     const instansiDatalistId = useId();
     const nomorSuratDatalistId = useId();
 
@@ -765,27 +762,12 @@ export default function KelolaMagangWorkspace({
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
-                setAddDropdownOpen(false);
                 setNomorPickerOpen(false);
                 setModalOpen(false);
             }
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
-
-    useEffect(() => {
-        const handleOutsideClick = (event: MouseEvent) => {
-            if (
-                dropdownRef.current &&
-                !dropdownRef.current.contains(event.target as Node)
-            ) {
-                setAddDropdownOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleOutsideClick);
-        return () =>
-            document.removeEventListener('mousedown', handleOutsideClick);
     }, []);
 
     const currentMonthPrefix = getTodayIsoDate().slice(0, 7);
@@ -902,7 +884,6 @@ export default function KelolaMagangWorkspace({
         setFormNomorHp('');
         setFormSoftCopyUrl('');
         setFormError(null);
-        setAddDropdownOpen(false);
         setModalOpen(true);
     };
 
@@ -1426,10 +1407,7 @@ export default function KelolaMagangWorkspace({
                                 )}
                             </div>
 
-                            <div
-                                ref={dropdownRef}
-                                className="relative flex items-center justify-end gap-2 lg:col-span-3"
-                            >
+                            <div className="flex items-center justify-end gap-2 lg:col-span-3">
                                 <button
                                     type="button"
                                     onClick={() =>
@@ -1447,66 +1425,6 @@ export default function KelolaMagangWorkspace({
                                             : '+ Input Surat Masuk'}
                                     </span>
                                 </button>
-
-                                <div className="relative">
-                                    <button
-                                        type="button"
-                                        aria-expanded={addDropdownOpen}
-                                        aria-haspopup="menu"
-                                        onClick={() =>
-                                            setAddDropdownOpen((prev) => !prev)
-                                        }
-                                        className="console-btn !min-h-[40px] !px-3 !text-xs font-semibold"
-                                    >
-                                        <span>+ Tambah Arsip</span>
-                                        <NavIcon
-                                            name="chevron-down"
-                                            className={`h-3.5 w-3.5 transition-transform ${
-                                                addDropdownOpen
-                                                    ? 'rotate-180'
-                                                    : ''
-                                            }`}
-                                        />
-                                    </button>
-
-                                    {addDropdownOpen && (
-                                        <div
-                                            role="menu"
-                                            className="absolute right-0 z-30 mt-1.5 w-56 space-y-1 rounded-xl border border-[var(--color-rule-2)] bg-white p-1.5 shadow-sm"
-                                        >
-                                            <button
-                                                type="button"
-                                                role="menuitem"
-                                                onClick={() =>
-                                                    openTambahArsipModal(
-                                                        'masuk',
-                                                    )
-                                                }
-                                                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--color-ink)] hover:bg-slate-50"
-                                            >
-                                                <span>Tambah Surat Masuk</span>
-                                                <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
-                                                    Masuk
-                                                </span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                role="menuitem"
-                                                onClick={() =>
-                                                    openTambahArsipModal(
-                                                        'keluar',
-                                                    )
-                                                }
-                                                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--color-ink)] hover:bg-slate-50"
-                                            >
-                                                <span>Tambah Surat Keluar</span>
-                                                <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
-                                                    Keluar
-                                                </span>
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
                             </div>
                         </div>
                     </section>

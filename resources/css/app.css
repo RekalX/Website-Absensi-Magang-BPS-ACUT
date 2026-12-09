@@ -199,6 +199,69 @@
     transform: translateY(1px);
 }
 
+@keyframes login-card-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes login-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes login-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes login-alert-shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-4px);
+    }
+    75% {
+        transform: translateX(4px);
+    }
+}
+
+.login-page-fade {
+    animation: login-fade 700ms ease-out both;
+}
+
+.login-card-enter {
+    animation: login-card-enter var(--dur-long) var(--ease-out) both;
+}
+
+.login-reveal {
+    animation: login-reveal 360ms var(--ease-out) both;
+    animation-delay: calc(120ms + var(--i, 0) * 50ms);
+}
+
+.login-alert-enter {
+    animation:
+        login-reveal var(--dur-short) var(--ease-out) both,
+        login-alert-shake var(--dur-med) var(--ease-out) var(--dur-short);
+}
+
 .login-brand-panel {
     color: var(--color-accent-ink);
     background-color: var(--color-brand-deep);
@@ -647,30 +710,3 @@
     gap: var(--space-2xs);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .app-shell,
-    .app-sidebar,
-    .sidebar-edge-toggle,
-    .sidebar-edge-toggle-chip,
-    .sidebar-edge-arrow,
-    .nav-item-animated,
-    .nav-item-animated::after,
-    .nav-item-icon-slot,
-    .nav-chevron-anim,
-    .nav-submenu-collapse,
-    .card-interactive,
-    .btn-press {
-        transition: none !important;
-    }
-
-    .app-sidebar[data-expanded='true'],
-    .app-sidebar[data-expanded='false'],
-    .sidebar-brand-copy,
-    .nav-item-label,
-    .sidebar-footer-details,
-    .sidebar-logout-label,
-    .nav-item-icon-slot,
-    .tab-enter {
-        animation: none !important;
-    }
-}

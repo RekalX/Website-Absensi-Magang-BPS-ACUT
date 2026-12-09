@@ -1,9 +1,31 @@
 import { Head, router } from '@inertiajs/react';
-import { FormEvent, useState } from 'react';
+import { CSSProperties, FormEvent, useState } from 'react';
 import { authenticateFrontendUser, authenticateWithGoogle } from '@/lib/auth';
 
 interface LoginProps {
     status?: string;
+}
+
+const revealStep = (index: number): CSSProperties =>
+    ({ '--i': index }) as CSSProperties;
+
+function EyeIcon({ hidden }: { hidden: boolean }) {
+    return (
+        <svg
+            className="h-[18px] w-[18px]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+            {hidden && <path d="M4 4l16 16" />}
+        </svg>
+    );
 }
 
 export default function Login({ status }: LoginProps) {
@@ -49,90 +71,86 @@ export default function Login({ status }: LoginProps) {
     };
 
     return (
-        <div className="flex min-h-screen flex-col bg-white text-[var(--color-ink)]">
+        <div className="login-page-fade flex min-h-screen items-center justify-center bg-[var(--color-paper-2)] p-4 text-[var(--color-ink)] sm:p-6">
             <Head title="Otentikasi Masuk: SIMAGANG BPS Kabupaten Aceh Utara" />
 
-            <main className="grid w-full flex-1 grid-cols-1 lg:grid-cols-12">
-                <section className="login-brand-panel relative flex flex-col justify-between overflow-hidden p-6 text-white sm:p-8 lg:col-span-5 lg:p-10">
-                    <div className="relative z-10 flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-white/10">
-                            <img
-                                src="/logo_bps.png"
-                                alt="Logo BPS"
-                                width={20}
-                                height={20}
-                                className="h-5 w-5 object-contain"
-                            />
-                        </div>
-                        <span className="text-sm font-medium text-white/95">
-                            BPS Kabupaten Aceh Utara
-                        </span>
+            <main className="login-card-enter grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl border border-[var(--color-rule)] bg-white shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)] md:grid-cols-2">
+                <section className="login-brand-panel relative flex flex-col items-center justify-center gap-5 overflow-hidden px-6 py-8 text-center sm:px-8 md:min-h-[540px] md:py-10">
+                    <div
+                        className="login-reveal relative z-10 flex h-12 w-12 items-center justify-center rounded-xl border border-white/25 bg-white/10"
+                        style={revealStep(0)}
+                    >
+                        <img
+                            src="/logo_bps.png"
+                            alt="Logo BPS"
+                            width={28}
+                            height={28}
+                            className="h-7 w-7 object-contain"
+                        />
                     </div>
 
-                    <div className="relative z-10 my-8 space-y-6">
-                        <div className="space-y-2">
-                            <p className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                                SIMAGANG
-                            </p>
-                            <p className="max-w-md text-sm leading-relaxed text-blue-100">
-                                Sistem Informasi Presensi &amp; Logbook
-                                Mahasiswa Magang Badan Pusat Statistik Kabupaten
-                                Aceh Utara.
-                            </p>
+                    <div
+                        className="login-reveal relative z-10 space-y-2"
+                        style={revealStep(1)}
+                    >
+                        <p className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                            SIMAGANG
+                        </p>
+                        <p className="mx-auto max-w-xs text-sm leading-relaxed text-blue-100">
+                            Sistem Informasi Presensi & Logbook Mahasiswa
+                            Magang Badan Pusat Statistik Kabupaten Aceh Utara.
+                        </p>
+                    </div>
+
+                    <div
+                        className="login-reveal relative z-10 hidden w-full max-w-xs grid-cols-2 gap-3 md:grid"
+                        style={revealStep(2)}
+                    >
+                        <div className="space-y-1 rounded-xl border border-white/15 bg-white/10 p-3 text-left">
+                            <div className="text-xs font-medium text-blue-100">
+                                Check-In
+                            </div>
+                            <div className="measured text-lg font-semibold text-white">
+                                07:30 WIB
+                            </div>
+                            <div className="text-xs leading-snug text-blue-100">
+                                Batas 08:00 WIB
+                            </div>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
-                            <div className="space-y-1 rounded-xl border border-white/15 bg-white/10 p-3.5">
-                                <div className="text-xs font-medium text-blue-100">
-                                    Rentang Check-In
-                                </div>
-                                <div className="measured text-xl font-semibold text-white">
-                                    07:30 WIB
-                                </div>
-                                <div className="text-xs leading-snug text-blue-100">
-                                    Batas 08:00 WIB (toleransi 15m)
-                                </div>
+                        <div className="space-y-1 rounded-xl border border-white/15 bg-white/10 p-3 text-left">
+                            <div className="text-xs font-medium text-blue-100">
+                                Check-Out
                             </div>
-
-                            <div className="space-y-1 rounded-xl border border-white/15 bg-white/10 p-3.5">
-                                <div className="text-xs font-medium text-blue-100">
-                                    Jadwal Check-Out
-                                </div>
-                                <div className="measured text-xl font-semibold text-white">
-                                    16:00 WIB
-                                </div>
-                                <div className="text-xs leading-snug text-blue-100">
-                                    Wajib Check-In harian
-                                </div>
+                            <div className="measured text-lg font-semibold text-white">
+                                16:00 WIB
+                            </div>
+                            <div className="text-xs leading-snug text-blue-100">
+                                Wajib Check-In harian
                             </div>
                         </div>
                     </div>
-
-                    <div />
                 </section>
 
-                <section className="flex flex-col justify-between bg-white p-6 sm:p-8 lg:col-span-7 lg:p-10">
-                    <div className="flex items-center justify-end">
-                        <span className="text-xs font-medium text-[var(--color-muted)]">
-                            SIMAGANG BPS Aceh Utara
-                        </span>
-                    </div>
-
-                    <div className="mx-auto my-auto w-full max-w-md space-y-6 py-6">
-                        <div className="space-y-1.5 text-center sm:text-left">
-                            <h1 className="text-xl font-bold text-[var(--color-ink)] sm:text-2xl">
-                                Selamat Datang
+                <section className="flex flex-col justify-center bg-white px-6 py-8 sm:px-10 md:py-10">
+                    <div className="mx-auto w-full max-w-sm space-y-5">
+                        <div
+                            className="login-reveal space-y-1.5"
+                            style={revealStep(1)}
+                        >
+                            <h1 className="text-xl font-bold sm:text-2xl">
+                                Masuk
                             </h1>
                             <p className="text-sm text-[var(--color-muted)]">
-                                Masuk ke portal presensi menggunakan akun resmi
-                                yang terdaftar.
+                                Gunakan akun resmi yang terdaftar di SIMAGANG
+                                BPS Aceh Utara.
                             </p>
                         </div>
 
                         {status && (
                             <div
                                 role="status"
-                                className="rounded-[var(--radius-pill)] border border-[var(--color-ok)] bg-[var(--color-ok-soft)] p-3.5 text-xs text-[var(--color-ink)]"
+                                className="login-alert-enter rounded-[var(--radius-pill)] border border-[var(--color-ok)] bg-[var(--color-ok-soft)] p-3.5 text-xs text-[var(--color-ink)]"
                             >
                                 {status}
                             </div>
@@ -141,7 +159,7 @@ export default function Login({ status }: LoginProps) {
                         {errors.identifier && (
                             <div
                                 role="alert"
-                                className="space-y-1 rounded-[var(--radius-pill)] border border-[var(--color-bad)] bg-[var(--color-bad-soft)] p-3.5"
+                                className="login-alert-enter space-y-1 rounded-[var(--radius-pill)] border border-[var(--color-bad)] bg-[var(--color-bad-soft)] p-3.5"
                             >
                                 <div className="text-xs font-medium text-[var(--color-bad)]">
                                     Akses Ditolak oleh Sistem
@@ -157,7 +175,10 @@ export default function Login({ status }: LoginProps) {
                             className="space-y-4"
                             noValidate
                         >
-                            <div className="space-y-1.5">
+                            <div
+                                className="login-reveal space-y-1.5"
+                                style={revealStep(2)}
+                            >
                                 <label
                                     htmlFor="identifier"
                                     className="console-label block"
@@ -181,40 +202,47 @@ export default function Login({ status }: LoginProps) {
                                 />
                             </div>
 
-                            <div className="space-y-1.5">
-                                <div className="flex items-center justify-between">
-                                    <label
-                                        htmlFor="password"
-                                        className="console-label block"
-                                    >
-                                        Kata Sandi
-                                    </label>
+                            <div
+                                className="login-reveal space-y-1.5"
+                                style={revealStep(3)}
+                            >
+                                <label
+                                    htmlFor="password"
+                                    className="console-label block"
+                                >
+                                    Kata Sandi
+                                </label>
+                                <div className="relative">
+                                    <input
+                                        id="password"
+                                        name="password"
+                                        type={showPassword ? 'text' : 'password'}
+                                        required
+                                        autoComplete="current-password"
+                                        value={password}
+                                        onChange={(e) =>
+                                            setPassword(e.target.value)
+                                        }
+                                        aria-invalid={Boolean(errors.password)}
+                                        placeholder="Masukkan kata sandi"
+                                        className="console-input pr-12"
+                                    />
                                     <button
                                         type="button"
                                         onClick={() =>
                                             setShowPassword((prev) => !prev)
                                         }
-                                        className="console-caption -mr-2 rounded px-2 py-2 underline hover:text-[var(--color-ink)]"
+                                        aria-label={
+                                            showPassword
+                                                ? 'Sembunyikan kata sandi'
+                                                : 'Tampilkan kata sandi'
+                                        }
+                                        aria-pressed={showPassword}
+                                        className="absolute top-0 right-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--radius-pill)] text-[var(--color-muted)] transition-colors hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
                                     >
-                                        {showPassword
-                                            ? 'Sembunyikan'
-                                            : 'Tampilkan'}
+                                        <EyeIcon hidden={showPassword} />
                                     </button>
                                 </div>
-                                <input
-                                    id="password"
-                                    name="password"
-                                    type={showPassword ? 'text' : 'password'}
-                                    required
-                                    autoComplete="current-password"
-                                    value={password}
-                                    onChange={(e) =>
-                                        setPassword(e.target.value)
-                                    }
-                                    aria-invalid={Boolean(errors.password)}
-                                    placeholder="Masukkan kata sandi"
-                                    className="console-input"
-                                />
                                 {errors.password && (
                                     <p className="text-xs text-[var(--color-bad)]">
                                         {errors.password}
@@ -222,26 +250,28 @@ export default function Login({ status }: LoginProps) {
                                 )}
                             </div>
 
-                            <div className="flex items-center justify-between pt-1">
-                                <label
-                                    htmlFor="remember"
-                                    className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--color-ink-2)] select-none"
-                                >
-                                    <input
-                                        id="remember"
-                                        name="remember"
-                                        type="checkbox"
-                                        checked={remember}
-                                        onChange={(e) =>
-                                            setRemember(e.target.checked)
-                                        }
-                                        className="h-4 w-4 rounded-[4px] border border-[var(--color-rule-2)] accent-[var(--color-accent)]"
-                                    />
-                                    <span>Ingat sesi di perangkat ini</span>
-                                </label>
-                            </div>
+                            <label
+                                htmlFor="remember"
+                                className="login-reveal inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--color-ink-2)] select-none"
+                                style={revealStep(4)}
+                            >
+                                <input
+                                    id="remember"
+                                    name="remember"
+                                    type="checkbox"
+                                    checked={remember}
+                                    onChange={(e) =>
+                                        setRemember(e.target.checked)
+                                    }
+                                    className="h-4 w-4 rounded-[4px] border border-[var(--color-rule-2)] accent-[var(--color-accent)]"
+                                />
+                                <span>Ingat sesi di perangkat ini</span>
+                            </label>
 
-                            <div className="space-y-3 pt-2">
+                            <div
+                                className="login-reveal space-y-3 pt-1"
+                                style={revealStep(5)}
+                            >
                                 <button
                                     type="submit"
                                     disabled={processing}
@@ -288,21 +318,20 @@ export default function Login({ status }: LoginProps) {
                                             d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                                         />
                                     </svg>
-                                    <span>
-                                        Masuk dengan Google (Khusus Karyawan)
-                                    </span>
+                                    <span>Masuk dengan Google (Khusus Karyawan)</span>
                                 </button>
                             </div>
                         </form>
 
-                        <div className="border-t border-[var(--color-rule)] pt-6 text-center text-xs text-[var(--color-muted)] sm:text-left">
+                        <p
+                            className="login-reveal border-t border-[var(--color-rule)] pt-4 text-xs leading-relaxed text-[var(--color-muted)]"
+                            style={revealStep(6)}
+                        >
                             Pendaftaran peserta baru wajib melalui verifikasi
                             dan persetujuan Mentor Magang sebelum akun
                             diaktifkan.
-                        </div>
+                        </p>
                     </div>
-
-                    <div />
                 </section>
             </main>
         </div>
