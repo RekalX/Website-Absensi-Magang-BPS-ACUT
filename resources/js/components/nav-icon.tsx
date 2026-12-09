@@ -1,4 +1,13 @@
-import type { ReactNode } from 'react';
+import {
+    type ReactNode,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
+
+const useIsomorphicLayoutEffect =
+    typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export type NavIconName =
     | 'dashboard'
@@ -174,8 +183,8 @@ export function SidebarEdgeToggle({
             onClick={onClick}
             data-open={isExpanded}
             aria-expanded={isExpanded}
-            aria-label={isExpanded ? 'Tutup Sidebar Menu' : 'Buka Sidebar Menu'}
-            title={isExpanded ? 'Tutup Sidebar' : 'Buka Sidebar'}
+            aria-label={isExpanded ? 'Perkecil Sidebar Menu' : 'Perluas Sidebar Menu'}
+            title={isExpanded ? 'Perkecil Sidebar' : 'Perluas Sidebar'}
             className="sidebar-edge-toggle"
         >
             <span className="sidebar-edge-toggle-chip" aria-hidden="true">
@@ -185,5 +194,162 @@ export function SidebarEdgeToggle({
                 />
             </span>
         </button>
+    );
+}
+
+interface SidebarNavTrackProps {
+    ariaLabel: string;
+    activeKey: string;
+    isExpanded: boolean;
+    submenuOpen?: boolean;
+    children: ReactNode;
+}
+
+interface PuckState {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    visible: boolean;
+}
+
+export function SidebarNavTrack({
+    ariaLabel,
+    activeKey,
+    isExpanded,
+    submenuOpen,
+    children,
+}: SidebarNavTrackProps) {
+    const navRef = useRef<HTMLElement | null>(null);
+    const prevExpandedRef = useRef(isExpanded);
+    const [animated, setAnimated] = useState(false);
+    const [puck, setPuck] = useState<PuckState>({
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 0,
+        visible: false,
+    });
+
+    const measure = () => {
+        const navEl = navRef.current;
+        if (!navEl) {
+            return;
+        }
+        const activeEl = navEl.querySelector<HTMLElement>('[data-active="true"]');
+        if (!activeEl) {
+            setPuck((prev) =>
+                prev.visible ? { ...prev, visible: false } : prev,
+            );
+            return;
+        }
+        const navRect = navEl.getBoundingClientRect();
+        const activeRect = activeEl.getBoundingClientRect();
+        const x = Math.round(activeRect.left - navRect.left + navEl.scrollLeft);
+        const y = Math.round(activeRect.top - navRect.top + navEl.scrollTop);
+        const width = Math.round(activeRect.width);
+        const height = Math.round(activeRect.height);
+        const visible = width > 0 && height > 0;
+
+        setPuck((prev) => {
+            if (
+                prev.x === x &&
+                prev.y === y &&
+                prev.width === width &&
+                prev.height === height &&
+                prev.visible === visible
+            ) {
+                return prev;
+            }
+            return { x, y, width, height, visible };
+        });
+    };
+
+    useIsomorphicLayoutEffect(() => {
+        let rafId = 0;
+        const expandedChanged = prevExpandedRef.current !== isExpanded;
+        prevExpandedRef.current = isExpanded;
+
+        if (expandedChanged || !animated) {
+            setAnimated(false);
+            measure();
+            rafId = window.requestAnimationFrame(() => {
+                measure();
+                setAnimated(true);
+            });
+        } else {
+            measure();
+        }
+
+        return () => {
+            if (rafId) {
+                window.cancelAnimationFrame(rafId);
+            }
+        };
+    }, [activeKey, isExpanded, submenuOpen]);
+
+    useEffect(() => {
+        const navEl = navRef.current;
+        if (!navEl) {
+            return;
+        }
+
+        let rafId = 0;
+        const scheduleMeasure = () => {
+            if (rafId) {
+                window.cancelAnimationFrame(rafId);
+            }
+            rafId = window.requestAnimationFrame(() => {
+                measure();
+            });
+        };
+
+        const ro =
+            typeof ResizeObserver !== 'undefined'
+                ? new ResizeObserver(scheduleMeasure)
+                : null;
+        if (ro) {
+            ro.observe(navEl);
+            navEl
+                .querySelectorAll<HTMLElement>('.nav-submenu-inner')
+                .forEach((el) => ro.observe(el));
+        }
+
+        const handleTransitionEnd = () => scheduleMeasure();
+        navEl.addEventListener('transitionend', handleTransitionEnd);
+        navEl.addEventListener('animationend', handleTransitionEnd);
+        window.addEventListener('resize', scheduleMeasure);
+
+        return () => {
+            if (rafId) {
+                window.cancelAnimationFrame(rafId);
+            }
+            ro?.disconnect();
+            navEl.removeEventListener('transitionend', handleTransitionEnd);
+            navEl.removeEventListener('animationend', handleTransitionEnd);
+            window.removeEventListener('resize', scheduleMeasure);
+        };
+    }, [isExpanded]);
+
+    return (
+        <nav
+            ref={navRef}
+            className="sidebar-nav-track"
+            aria-label={ariaLabel}
+            data-puck-ready={puck.visible}
+        >
+            <span
+                className="sidebar-active-puck"
+                aria-hidden="true"
+                data-animated={animated}
+                style={{
+                    width: `${puck.width}px`,
+                    height: `${puck.height}px`,
+                    opacity: puck.visible ? 1 : 0,
+                    transform: `translate3d(${puck.x}px, ${puck.y}px, 0)`,
+                }}
+            />
+            {children}
+        </nav>
     );
 }

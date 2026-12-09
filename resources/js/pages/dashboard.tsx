@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import NavIcon, {
     type NavIconName,
     SidebarEdgeToggle,
+    SidebarNavTrack,
 } from '@/components/nav-icon';
 import {
     type ApprovalStatus,
@@ -182,7 +183,7 @@ function formatClockWib(date: Date): string {
 
 export default function Dashboard() {
     const [mobileOpen, setMobileOpen] = useState(false);
-    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
     const [activeMenu, setActiveMenu] = useState<MenuKey>('beranda');
     const [user, setUser] = useState<User | null>(() => getSavedSessionUser());
     const [currentTime, setCurrentTime] = useState(() => new Date());
@@ -648,18 +649,19 @@ export default function Dashboard() {
                 />
             )}
 
-            <aside
-                aria-label="Navigasi Utama"
-                data-expanded={isSidebarExpanded}
-                data-mobile-open={mobileOpen}
-                className={`app-sidebar fixed inset-y-0 left-0 z-40 flex h-screen shrink-0 flex-col justify-between lg:sticky lg:top-0 lg:translate-x-0 ${
-                    mobileOpen ? 'translate-x-0' : '-translate-x-full'
-                }`}
-            >
-                <div>
-                    <div className="sidebar-brand-header flex items-center justify-between gap-2.5 border-b border-[var(--color-rule)] p-3.5">
+            <div className="app-sidebar-rail">
+                <aside
+                    aria-label="Navigasi Utama"
+                    data-expanded={isSidebarExpanded}
+                    data-mobile-open={mobileOpen}
+                    className={`app-sidebar fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col justify-between lg:relative lg:inset-auto lg:translate-x-0 ${
+                        mobileOpen ? 'translate-x-0' : '-translate-x-full'
+                    }`}
+                >
+                <div className="sidebar-top-group">
+                    <div className="sidebar-brand-header">
                         <div className="flex min-w-0 items-center gap-2.5">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-rule)] bg-[var(--color-accent-soft)]">
+                            <div className="sidebar-brand-emblem">
                                 <img
                                     src="/logo_bps.png"
                                     alt="Logo BPS"
@@ -669,10 +671,10 @@ export default function Dashboard() {
                                 />
                             </div>
                             <div className="sidebar-brand-copy min-w-0">
-                                <div className="truncate text-sm font-bold text-[var(--color-ink)]">
+                                <div className="sidebar-brand-title truncate text-sm font-bold">
                                     SIMAGANG
                                 </div>
-                                <div className="truncate text-xs text-[var(--color-muted)]">
+                                <div className="sidebar-brand-subtitle truncate text-xs">
                                     BPS Aceh Utara
                                 </div>
                             </div>
@@ -680,15 +682,18 @@ export default function Dashboard() {
                         <button
                             type="button"
                             onClick={() => setMobileOpen(false)}
-                            className="p-1 text-xs text-[var(--color-muted)] underline lg:hidden"
+                            className="min-h-[44px] px-2.5 text-xs font-medium text-[var(--color-muted)] underline hover:text-[var(--color-ink)] lg:hidden"
                         >
                             Tutup
                         </button>
                     </div>
 
-                    <nav
-                        className="sidebar-nav-track overflow-y-auto p-3"
-                        aria-label="Menu Modul"
+                    <SidebarNavTrack
+                        ariaLabel="Menu Modul"
+                        activeKey={
+                            isAdminOrStaff ? 'staff-dashboard' : activeMenu
+                        }
+                        isExpanded={isSidebarExpanded}
                     >
                         {isAdminOrStaff ? (
                             <button
@@ -740,33 +745,33 @@ export default function Dashboard() {
                                 );
                             })
                         )}
-                    </nav>
+                    </SidebarNavTrack>
                 </div>
 
-                <div className="space-y-3 border-t border-[var(--color-rule)] p-3.5">
+                <div className="sidebar-footer">
                     {user && (
                         <div className="sidebar-footer-details space-y-1">
-                            <span className="inline-block rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[var(--color-accent)]">
+                            <span className="sidebar-role-badge">
                                 {roleLabel}
                             </span>
-                            <div className="truncate pt-0.5 text-xs font-semibold text-[var(--color-ink)]">
+                            <div className="sidebar-user-name truncate pt-0.5 text-xs font-semibold">
                                 {user.name}
                             </div>
-                            <div className="truncate text-xs text-[var(--color-muted)]">
+                            <div className="sidebar-user-email truncate text-xs">
                                 {user.email}
                             </div>
                         </div>
                     )}
                     <button
                         type="button"
-                        title="Keluar Sesi"
+                        data-tooltip="Keluar Sesi"
                         aria-label="Keluar Sesi"
                         onClick={handleLogout}
-                        className="console-btn console-btn--sm w-full !px-2"
+                        className="sidebar-logout-btn"
                     >
                         <NavIcon
                             name="logout"
-                            className="h-3.5 w-3.5 shrink-0"
+                            className="h-4 w-4 shrink-0"
                         />
                         <span className="sidebar-logout-label">
                             Keluar Sesi
@@ -777,7 +782,8 @@ export default function Dashboard() {
                     isExpanded={isSidebarExpanded}
                     onClick={handleToggleSidebar}
                 />
-            </aside>
+                </aside>
+            </div>
 
             <div className="app-canvas">
                 <header className="flex h-14 items-center justify-between gap-3 border-b border-[var(--color-rule)] bg-white px-4 sm:px-6">
